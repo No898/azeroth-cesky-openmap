@@ -11,4 +11,5 @@
 
 Translations.lua
 Bindings.lua
+Credits.lua
 Fonts.lua
