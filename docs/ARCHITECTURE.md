@@ -42,7 +42,9 @@ Herní fonty klienta Forever (FRIZQT__, ARIALN, MORPHEUS, skurri) nemají česk�
 | --- | --- |
 | GentiumBook-Regular.ttf | `2027f6a864e5a9907c113438969d1d03fa91dfdd1a3885fa0fdeb496f0f682e4` |
 | OFL.txt | `dcae5818b104b6cb24334bb4c92f7896d1ac988529ca4654ff21361a7b5b94ee` |
-| Textures/AddonLogo.tga | `3560d56d094cdb2948bdeb3f53aecd140193c34283c28195e8bb43f72dd8d929` |
+| Textures/AddonLogo.tga | `d77aca7a828495d8aad59d2c968b66da0164f7d9bea811734cbb8f8b81b66b33` |
+
+Ikona v seznamu addonů je vlastní logo „Azeroth Česky OpenMap“ od autora (zadání 3. 12. 2026), zmenšené na 256 × 256 px a uložené jako nekomprimovaná 24bitová TGA se stejnými parametry jako logo ostatních companionů.
 
 Podrobnosti fontové vrstvy popisuje komentář v `Fonts.lua`.
 

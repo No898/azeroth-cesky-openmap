@@ -39,4 +39,4 @@ Po změně spusť `build`, `check` a testy podle README a přidej záznam do CHA
 
 ## Distribuce
 
-Balíček vytvoří `python3 scripts/catalog.py package`. Obsahuje pouze složku `AAzerothOpenMap`: TOC, překlady, moduly Bindings/Credits/Fonts, font s licencí OFL, logo, README a changelog. Publikuj připravený ZIP, ne zdrojový archiv GitHubu. Ruční workflow `publish.yml` odešle ZIP z existujícího GitHub vydání na CurseForge a Wago, jakmile budou nastavené proměnné a tokeny repozitáře. Na CurseForge nastav OpenMap (projekt `1735937`) jako Required Dependency.
+Balíček vytvoří `python3 scripts/catalog.py package`. Obsahuje pouze složku `AAzerothOpenMap`: TOC, překlady, moduly Bindings/Credits/Fonts, font s licencí OFL, logo, README a changelog. Publikuj připravený ZIP, ne zdrojový archiv GitHubu. Ruční workflow `publish.yml` odešle ZIP z existujícího GitHub vydání na CurseForge a Wago, jakmile budou nastavené proměnné a tokeny repozitáře. Projekty: CurseForge `1848552`, Wago `b6mzlDKP`; proměnné repozitáře `CURSEFORGE_PROJECT_ID` a `WAGO_PROJECT_ID` je obsahují. OpenMap (projekt `1735937`) je na CurseForge nastavený jako Required Dependency.
