@@ -1,0 +1,2 @@
+# Keep the upstream font license byte-identical, including its CRLF endings.
+addon/AAzerothOpenMap/Fonts/OFL.txt -text whitespace=cr-at-eol
