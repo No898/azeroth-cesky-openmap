@@ -10,6 +10,7 @@ AAzerothOpenMap.toc (## Dependencies: OpenMap, načte se až po něm)
   → Translations.lua: zapíše české hodnoty do OpenMap.L
   → Bindings.lua: znovu pojmenuje klávesové zkratky
   → Credits.lua: přeloží seznam poděkování
+  → LateTexts.lua: texty, které OpenMap uložil při načtení (tabulky a později vytvořená okna)
   → Fonts.lua: font s českými znaky pro okna OpenMapu
 ```
 
@@ -23,8 +24,16 @@ Několik míst čte `L[...]` už při načtení vlastních souborů OpenMapu, te
 | --- | --- |
 | `Map/Panel.lua`: globální `BINDING_NAME_OPENMAP_*` | `Bindings.lua` je přepíše, jen pokud stále obsahují přesně `OpenMap: <anglický text>`. |
 | `Credits.lua`: tabulka `ns.Credits` | `Credits.lua` v ní nahradí řetězce, které jsou klíčem katalogu; jména zůstanou. |
+| `Map/Townsfolk.lua`: `KINDS` zveřejněné jako `mod.TOWNSFOLK` | `LateTexts.lua` hned po načtení přepíše `name` každého druhu, který je v katalogu. Nabídka, vyhledávání i nápovědy čtou `name` až při zobrazení. |
+| `Map/Panel.lua`: lokální `TABS` (On the map, Look, More) | `LateTexts.lua` po `mod:SetupPanel` přejmenuje tlačítka `OpenMapMenu.tabs` podle `key`; širší záložku rozšíří a další posune jako OpenMap (`max(84, text + 40)`). |
+| `Map/Sketch.lua`: lokální `TOOLS` a `INKS` | Po `mod:SetupSketch` najde mezi potomky mapy lištu s `.tools` a `.inks`, přejmenuje popisky nástrojů podle `key` a přes `HookScript("OnEnter")` přeloží řádky nápovědy, které jsou přesně textem katalogu. |
+| `Map/Pins.lua`, `Map/Report.lua`: `StaticPopupDialogs.OPENMAP_*` | Pole `button1`/`button2`/`text` přepíše, jen když obsahují přesně původní angličtinu. |
+| `Map/Dungeons.lua`: záhlaví `LEVEL .. " " .. rozsah` | Herní globál `LEVEL` se nemění. Po prvním `mod.InsideThisDungeon` (volá ho `OpenView` po vytvoření okna) se na `OpenMapDungeonView.side.sub` zavěsí post-hook `SetText`, který předponu nahradí „Úroveň“. |
 | `Map/Townsfolk.lua`: lokální `RANK` (Rare, Rare Elite) | Nelze, lokální proměnná. Zůstane anglicky. |
-| `Map/Pins.lua`: lokální `SHARE_TO` (your group, your guild) | Nelze, lokální proměnná. Zůstane anglicky. |
+| `Map/Pins.lua`: lokální `SHARE_TO` (your group, your guild) a `COLORS` | Nelze, lokální proměnné. Zůstanou anglicky. |
+| `Map/Paint.lua`: lokální `KINDS` (Fix this, Look into this, Idea) | Nelze bez hledání tlačítek hlášení; zatím anglicky. |
+
+`LateTexts.lua` používá jen post-hooky (`hooksecurefunc`, `HookScript`) a mění pouze pole a texty objektů OpenMapu. Herní globály, Font objekty ani okna Blizzardu nezapisuje. Test `tests/test_late_texts.py` projde připnutý OpenMap, najde každé `L[...]` čtené mimo funkci a selže, pokud není ošetřené ani uvedené v seznamu textů, které zůstávají anglicky.
 
 Čistým řešením by byl háček v OpenMapu, který by překlad převzal před načtením jeho souborů (obdoba `AUCTIONATOR_LOCALES_OVERRIDE`). Návrh pro autory OpenMapu zatím nebyl odeslán.
 

@@ -158,8 +158,8 @@ def check():
 
 
 PACKAGE_FILES = [
-    "AAzerothOpenMap.toc", "Translations.lua", "Bindings.lua", "Credits.lua", "Fonts.lua",
-    "Fonts/GentiumBook-Regular.ttf", "Fonts/OFL.txt", "Textures/AddonLogo.tga",
+    "AAzerothOpenMap.toc", "Translations.lua", "Bindings.lua", "Credits.lua", "LateTexts.lua",
+    "Fonts.lua", "Fonts/GentiumBook-Regular.ttf", "Fonts/OFL.txt", "Textures/AddonLogo.tga",
 ]
 
 

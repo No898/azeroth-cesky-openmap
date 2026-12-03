@@ -1,6 +1,6 @@
 # Ověření ve WoW: Forever
 
-Stav: **0.1.0 zatím ve hře neověřena.** Vyplň výsledek, datum, build klienta a verze OpenMapu i modulu. Kontroluj i variantu bez hlavního Azeroth česky.
+Stav: **0.1.1 zatím ve hře neověřena.** Vyplň výsledek, datum, build klienta a verze OpenMapu i modulu. Kontroluj i variantu bez hlavního Azeroth česky.
 
 ## Překlad
 
@@ -11,6 +11,12 @@ Stav: **0.1.0 zatím ve hře neověřena.** Vyplň výsledek, datum, build klien
 - [ ] Okno Novinky: počty změn a verzí, datum vydání a seznam poděkování jsou česky.
 - [ ] Nastavení kláves → OpenMap: názvy zkratek začínají `OpenMap:` a pokračují česky.
 - [ ] Mapa dungeonu: záložky Bossové, Úkoly, Kořist a jejich nápovědy jsou česky.
+- [ ] Nabídka mapy: záložky Na mapě, Vzhled, Další jsou česky, nepřekrývají se a přepínají obsah.
+- [ ] Na mapě → obyvatelé měst: Obchodníci, Střelivo, Opravy, Hostinští … Cvičitelé povolání, Cvičitelé mazlíčků, názvy profesí a Další cvičitelé jsou česky v nabídce, ve vyhledávání míst i v nápovědě ikon.
+- [ ] Brk: nástroje Pero, Čára, Šipka, Kruh, Symbol, Gumovat a jejich nápovědy jsou česky, nápověda inkoustu ukazuje českou barvu.
+- [ ] Záhlaví mapy dungeonu ukazuje „Úroveň 10-25“ (s barvou rozsahu), u raidu i „Raid“.
+- [ ] Dialogy: sdílené značky (Přidat je / Ignorovat), smazání značek (Smazat) a druhý krok hlášení problému jsou česky.
+- [ ] Hearthstone zůstává anglicky (název předmětu); „Level“ v nápovědách obyvatel a přátel zůstává anglicky.
 
 ## Font
 
