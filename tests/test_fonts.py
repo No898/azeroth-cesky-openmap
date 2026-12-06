@@ -58,12 +58,14 @@ function NewFont(path, size, flags, color)
     end,
     SetFontObject = function(self, font)
       self.path, self.size, self.flags = font.path, font.size, font.flags
+      self.writes = self.writes + 1
     end,
     CopyFontObject = function(self, source)
       self.path, self.size, self.flags, self.color = source.path, source.size, source.flags, source.color
     end,
     IsObjectType = function(_, kind) return kind == "FontString" end,
     SetText = function(self, text) self.text = text end,
+    GetText = function(self) return self.text end,
   }, methods)
 end
 function CreateFont(name)
@@ -79,6 +81,7 @@ function CreateFrame(kind, name, parent)
     kind = kind, children = {}, regions = {}, scripts = {}, events = {}, shown = true, level = 1,
     GetChildren = function(self) return unpack(self.children) end,
     GetRegions = function(self) return unpack(self.regions) end,
+    GetName = function() return name end,
     GetParent = function(self) return self.parent end,
     IsObjectType = function(self, kind) return self.kind == kind end,
     IsProtected = function(self) return self.protected == true end,
@@ -114,9 +117,12 @@ function Event(event, ...)
     if frame.events[event] then frame:Fire("OnEvent", event, ...) end
   end
 end
-function Label(frame, text, path)
+function Label(frame, text, path, name)
   local region = NewFont(path)
   region.text = text
+  region.GetName = function() return name end
+  region.GetParent = function() return frame end
+  if name then _G[name] = region end
   table.insert(frame.regions, region)
   return region
 end
@@ -140,7 +146,8 @@ function GameTooltip:GetOwner() return self.owner end
 function GameTooltip:SetOwner(owner) self.owner = owner end
 function GameTooltip:AddLine(text)
   self.lines = (rawget(self, "lines") or 0) + 1
-  local line = rawget(self, "Line" .. self.lines) or Label(self, "")
+  local line = rawget(self, "Line" .. self.lines)
+    or Label(self, "", nil, self:GetName() .. "TextLeft" .. self.lines)
   self["Line" .. self.lines] = line
   line:SetText(text)
 end
@@ -408,42 +415,125 @@ class TooltipTests(FontTests):
           end
         ''')
 
-    def test_menu_and_pin_tooltips_use_the_face_and_reflow_once(self):
-        self.run_lua('Tip(tile, "Najdi mě")')
-        self.assert_font("GameTooltip.Line1")
-        self.assertEqual(self.lua.eval("GameTooltip.shows"), 2)
-        self.run_lua('GameTooltip:Show()')
-        self.assertEqual(self.lua.eval("GameTooltip.shows"), 3)
-        self.run_lua('GameTooltip:Hide(); Tip(pin, "Vzducholoď")')
-        self.assert_font("GameTooltip.Line1")
-
-    def test_foreign_and_blizzard_owners_restore_and_keep_original_fonts(self):
+    def test_reused_shared_lines_keep_native_font_without_core_methods(self):
         self.run_lua('''
+          Label(GameTooltip, "Úroveň", nil, "GameTooltipTextRight1")
+          for i = 1, 20 do
+            if i == 11 then AzerothCeskyAPI = {GetInterface = function() return {} end} end
+            Tip(tile, "Najdi mě")
+            GameTooltip:Hide()
+          end
+        ''')
+        for name in ("GameTooltipTextLeft1", "GameTooltipTextRight1"):
+            self.assertEqual(self.lua.eval(name + ".writes"), 0, name)
+            self.assert_font(name, "Fonts\\FRIZQT__.TTF")
+
+    def test_shared_lines_delegate_menu_and_pin_apply_and_restore_to_core(self):
+        self.run_lua('''
+          local applies, restores = {}, {}
+          local core = {
+            ApplyTooltipFont = function(region, text)
+              applies[#applies + 1] = {region, text}
+              -- Simulate a core write separately from the companion's setter counters.
+              region.path = "Core.ttf"
+              return {kind = "applied"}
+            end,
+            RestoreTooltipFont = function(region)
+              restores[#restores + 1] = {region, combat}
+              if combat then return false, "combat" end
+              region.path = STANDARD_TEXT_FONT
+              return true
+            end,
+          }
+          AzerothCeskyAPI = {GetInterface = function(version, ...)
+            assert(version == 1 and select("#", ...) == 0)
+            return core
+          end}
+          local otherFace = Label(GameTooltip, "Řádek", "Other.ttf", "GameTooltipTextRight1")
           Tip(tile, "Najdi mě")
+          local line = GameTooltipTextLeft1
+          assert(#applies == 1 and applies[1][1] == line and applies[1][2] == "Najdi mě")
+          assert(line.path == "Core.ttf" and GameTooltip.shows == 2)
+          GameTooltip:Show()
+          assert(GameTooltip.shows == 3 and #applies == 1)
           GameTooltip:SetOwner(foreign)
-          assert(GameTooltip.Line1.path == "Fonts\\\\FRIZQT__.TTF")
+          assert(#restores == 1 and restores[1][1] == line and line.path == STANDARD_TEXT_FONT)
+          GameTooltip:Hide()
+          Tip(pin, "Vzducholoď")
+          assert(#applies == 2 and applies[2][1] == line and applies[2][2] == "Vzducholoď")
+          GameTooltip:Hide()
+          assert(#restores == 2 and restores[2][1] == line and line.path == STANDARD_TEXT_FONT)
+          Tip(pin, "Vzducholoď")
+          combat = true
+          GameTooltip:Show()
+          GameTooltip:Hide()
+          assert(#applies == 3 and #restores == 3 and restores[3][1] == line and restores[3][2] == true)
+          assert(line.writes == 0 and otherFace.writes == 0)
+        ''')
+
+    def test_invalid_core_interfaces_leave_shared_lines_alone(self):
+        self.run_lua('''
+          for _, api in ipairs({
+            false,
+            {GetInterface = true},
+            {GetInterface = function() error("unavailable") end},
+            {GetInterface = function() return true end},
+            {GetInterface = function() return {ApplyTooltipFont = true} end},
+          }) do
+            AzerothCeskyAPI = api
+            Tip(tile, "Najdi mě")
+            GameTooltip:Hide()
+          end
+          assert(GameTooltipTextLeft1.writes == 0)
+        ''')
+
+    def test_queued_font_pass_cannot_write_any_shared_tooltip_line(self):
+        self.run_lua('''
+          for _, name in ipairs({"GameTooltip", "ShoppingTooltip1", "ShoppingTooltip2", "ItemRefTooltip"}) do
+            local tip = _G[name] or CreateFrame("GameTooltip", name, UIParent)
+            for _, side in ipairs({"Left", "Right"}) do
+              local line = Label(tip, "Předmět", nil, name .. "Text" .. side .. "1")
+              OpenMap.Look:Font(line)
+              local hostWrites = line.writes
+              Flush()
+              assert(line.writes == hostWrites, name .. " " .. side)
+            end
+          end
+        ''')
+
+    def test_non_shared_region_keeps_existing_apply_and_restore_behavior(self):
+        self.run_lua('''
+          decoration = Label(GameTooltip, "Popisek", nil, "GameTooltipCaption")
+          Tip(tile, "Najdi mě")
+          assert(decoration.path ~= STANDARD_TEXT_FONT)
+          GameTooltip:SetOwner(foreign)
+          assert(decoration.path == STANDARD_TEXT_FONT)
           GameTooltip:Show()
           GameTooltip:Hide()
           Tip(blizzardButton, "World map")
+          assert(decoration.writes == 2)
         ''')
-        self.assertEqual(self.path("GameTooltip.Line1"), "Fonts\\FRIZQT__.TTF")
+        self.assert_font("decoration", "Fonts\\FRIZQT__.TTF")
 
     def test_combat_restores_and_does_not_apply(self):
         self.run_lua('''
+          decoration = Label(GameTooltip, "Popisek")
           Tip(tile, "Najdi mě")
           combat = true
           GameTooltip:Hide()
           Tip(tile, "Najdi mě")
         ''')
-        self.assertEqual(self.path("GameTooltip.Line1"), "Fonts\\FRIZQT__.TTF")
+        self.assert_font("decoration", "Fonts\\FRIZQT__.TTF")
+        self.assertEqual(self.lua.eval("decoration.writes"), 2)
 
     def test_restoration_keeps_another_addons_newer_font(self):
         self.run_lua('''
+          decoration = Label(GameTooltip, "Popisek")
           Tip(tile, "Najdi mě")
-          GameTooltip.Line1:SetFont("OtherAddon.ttf", 15, "")
+          decoration:SetFont("OtherAddon.ttf", 15, "")
           GameTooltip:Hide()
         ''')
-        self.assertEqual(self.path("GameTooltip.Line1"), "OtherAddon.ttf")
+        self.assert_font("decoration", "OtherAddon.ttf")
 
 
 class AceOptionsTests(FontTests):

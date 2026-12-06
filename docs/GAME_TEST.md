@@ -20,7 +20,8 @@ Stav: **0.1.1 zatím ve hře neověřena.** Vyplň výsledek, datum, build klien
 
 ## Font
 
-- [ ] V nabídce, nastavení, nápovědách a editorech poznámek se ř, ě, ů, č, ň zobrazují správně, bez hlavního Azeroth česky i s ním.
+- [ ] V nabídce, nastavení, soukromých nápovědách a editorech poznámek se ř, ě, ů, č, ň zobrazují správně, bez hlavního Azeroth česky i s ním.
+- [ ] Několikrát vystřídej nápovědu nabídky nebo značky OpenMapu a nápovědu jiného addonu. S hlavním Azeroth česky, který poskytuje nové rozhraní, se v nápovědě OpenMapu zobrazí české znaky. Bez tohoto rozhraní používají sdílené řádky stávající font a zůstávají přeložené. Font následující nápovědy se nezmění.
 - [ ] Nativní okna hry a ostatní addony mají původní fonty; po vypnutí modulu a `/reload` se vrátí i fonty OpenMapu.
 - [ ] Popisky zón a měst na mapě se nemění a mapa při přibližování a posouvání neztrácí plynulost.
 - [ ] V boji nevzniká chyba blokované akce při otevření mapy nebo deníku úkolů.

@@ -1,3 +1,7 @@
+# Nevydáno
+
+- Font sdílených nápověd OpenMapu spravuje hlavní Azeroth česky. Bez jeho nového rozhraní se text přeloží a použije se stávající font nápovědy.
+
 # Změny
 
 ## 0.1.1 — 2026-12-03

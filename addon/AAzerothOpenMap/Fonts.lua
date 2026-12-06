@@ -22,6 +22,7 @@
 -- window does not mix two faces. All work runs a frame after its trigger, after every addon's
 -- PLAYER_LOGIN handler, so the main addon has made its choice by then.
 --
+-- The core alone writes the pooled lines of shared tooltips, through its optional tooltip API.
 -- Known limitation: OpenMap's chat messages (ns:Print) use the shared chat font; left as is.
 local OpenMap = _G.OpenMap
 if type(OpenMap) ~= "table" then return end
@@ -31,6 +32,7 @@ local GLYPHLESS = {
   ["frizqt__.ttf"] = true, ["frizqt___cyr.ttf"] = true, ["arialn.ttf"] = true,
   ["morpheus.ttf"] = true, ["morpheus_cyr.ttf"] = true, ["skurri.ttf"] = true, ["skurri_cyr.ttf"] = true,
 }
+local SHARED_TOOLTIPS = {GameTooltip = true, ShoppingTooltip1 = true, ShoppingTooltip2 = true, ItemRefTooltip = true}
 -- OpenMap's named windows (a test checks this list against OpenMap's CreateFrame calls).
 local NAMED = {
   "OpenMapMenu", "OpenMapReport", "OpenMapPins", "OpenMapPinsCode", "OpenMapPinEditor",
@@ -83,12 +85,21 @@ local function SameFont(a, b)
   return a[1] == b[1] and a[2] == b[2] and a[3] == b[3]
 end
 
+local function SharedTooltipLine(region)
+  if type(region.GetName) ~= "function" or type(region.GetParent) ~= "function" then return false end
+  local name = region:GetName()
+  if type(name) ~= "string" then return false end
+  local tooltip = name:match("^(%w+)TextLeft%d+$") or name:match("^(%w+)TextRight%d+$")
+  return SHARED_TOOLTIPS[tooltip] and _G[tooltip] ~= nil and region:GetParent() == _G[tooltip]
+end
+
 -- A region on a glyph-less client font takes `face` at its size and flags. `store` (optional)
--- remembers the original for a later Restore.
-local function ApplyFont(region, face, store)
+-- remembers the original for a later Restore. Pooled tooltip lines can only go through the core.
+local function ApplyFont(region, face, store, applyShared)
   if not CanChange(region) or not region.GetFont or not region.SetFont then return false end
   local path, size, flags = region:GetFont()
   if not (Glyphless(path) and type(size) == "number" and size > 0) then return false end
+  if SharedTooltipLine(region) then return applyShared and applyShared(region) end
   if not region:SetFont(face, size, flags or "") then return false end
   if store and not store[region] then
     store[region] = {original = {path, size, flags}, applied = {region:GetFont()}}
@@ -101,7 +112,7 @@ local function Restore(region, store)
   local saved = store[region]
   if not saved then return end
   store[region] = nil
-  if CanChange(region) and SameFont({region:GetFont()}, saved.applied) then
+  if CanChange(region) and not SharedTooltipLine(region) and SameFont({region:GetFont()}, saved.applied) then
     region:SetFont(saved.original[1], saved.original[2], saved.original[3])
   end
 end
@@ -293,17 +304,39 @@ local function AddRoot(frame)
   Queue(frame)
 end
 
--- A tooltip whose owner is ours: its lines take the face while it is ours and get their fonts
--- back when it hides or another owner takes it (in combat too: the lines are unprotected and
--- would otherwise carry our face into the next owner's tooltip). No new changes in combat.
+local function TooltipFontAPI()
+  local root = _G.AzerothCeskyAPI
+  if type(root) ~= "table" or type(root.GetInterface) ~= "function" then return end
+  local ok, api = pcall(root.GetInterface, 1)
+  if ok and type(api) == "table" and type(api.ApplyTooltipFont) == "function" then return api end
+end
+
+local function ApplySharedTooltipFont(api, region, delegated)
+  if type(region.GetText) ~= "function" then return false end
+  local text = region:GetText()
+  if type(text) ~= "string" then return false end
+  local ok, result = pcall(api.ApplyTooltipFont, region, text)
+  if ok and type(result) == "table" and result.kind == "applied" then
+    delegated[region] = api
+    return true
+  end
+  return false
+end
+
+-- Restore private regions directly and ask the core about shared lines. The core may defer
+-- restoration in combat and handles its own cleanup on clear/hide.
 local hookedTooltips = setmetatable({}, weak)
 local function InstallTooltip(tooltip, IsOurs)
   if not CanChange(tooltip) or hookedTooltips[tooltip] then return end
-  local store = {}
-  hookedTooltips[tooltip] = store
+  local store, delegated = {}, {}
+  hookedTooltips[tooltip] = true
   local refreshing = false
   local function RestoreAll()
     for region in pairs(store) do Restore(region, store) end
+    for region, api in pairs(delegated) do
+      delegated[region] = nil
+      if type(api.RestoreTooltipFont) == "function" then pcall(api.RestoreTooltipFont, region) end
+    end
   end
   hooksecurefunc(tooltip, "SetOwner", function(_, owner)
     if not IsOurs(owner) then RestoreAll() end
@@ -317,8 +350,13 @@ local function InstallTooltip(tooltip, IsOurs)
       return
     end
     local face, changed = Face(), false
+    local api
+    local function ApplyShared(region)
+      if api == nil then api = TooltipFontAPI() or false end
+      return api and ApplySharedTooltipFont(api, region, delegated)
+    end
     for _, region in ipairs({tooltip:GetRegions()}) do
-      if IsType(region, "FontString") and ApplyFont(region, face, store) then changed = true end
+      if IsType(region, "FontString") and ApplyFont(region, face, store, ApplyShared) then changed = true end
     end
     -- Wrapped lines measured again with the new metrics: once, and only after a change.
     if changed then
