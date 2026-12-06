@@ -1,6 +1,6 @@
 # Ověření ve WoW: Forever
 
-Stav: **0.1.1 zatím ve hře neověřena.** Vyplň výsledek, datum, build klienta a verze OpenMapu i modulu. Kontroluj i variantu bez hlavního Azeroth česky.
+Stav: **0.1.2 zatím ve hře neověřena.** Vyplň výsledek, datum, build klienta a verze OpenMapu i modulu. Kontroluj i variantu bez hlavního Azeroth česky.
 
 ## Překlad
 
