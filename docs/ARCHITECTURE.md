@@ -55,7 +55,9 @@ Herní fonty klienta Forever (FRIZQT__, ARIALN, MORPHEUS, skurri) nemají česk�
 
 Ikona v seznamu addonů je vlastní logo „Azeroth Česky OpenMap“ od autora (zadání 3. 12. 2026), zmenšené na 256 × 256 px a uložené jako nekomprimovaná 24bitová TGA se stejnými parametry jako logo ostatních companionů.
 
-Podrobnosti fontové vrstvy popisuje komentář v `Fonts.lua`.
+Font řádků `TextLeftN` a `TextRightN` ve sdílených nápovědách `GameTooltip`, `ShoppingTooltip1`, `ShoppingTooltip2` a `ItemRefTooltip` spravuje výhradně hlavní Azeroth česky, protože hra tyto řádky používá opakovaně. Když nápověda OpenMapu (včetně značek na mapě) používá herní font bez českých znaků, `Fonts.lua` si vyžádá změnu přes volitelné rozhraní `AzerothCeskyAPI.GetInterface(1)` a metodu `ApplyTooltipFont(region, text)`. Při skrytí nebo změně vlastníka mimo OpenMap požádá o obnovu přes `RestoreTooltipFont(region)`. Hlavní addon zajišťuje i obnovu při vymazání nápovědy a může ji v boji odložit. Bez nové metody pro změnu fontu se text překládá se stávajícím fontem řádku.
+
+Vlastní okna, soukromé nápovědy a kopie fontových objektů dál obsluhuje `Fonts.lua`. Podrobnosti popisuje komentář v tomto souboru.
 
 ## Referenční upstream
 
