@@ -2,7 +2,7 @@
 ## Title: Azeroth cesky: OpenMap
 ## Notes: Cesky preklad OpenMapu. Vyzaduje samostatne nainstalovany OpenMap.
 ## Author: Azeroth cesky (No898)
-## Version: 0.1.2
+## Version: 0.1.3
 ## IconTexture: Interface\AddOns\AAzerothOpenMap\Textures\AddonLogo.tga
 ## Dependencies: OpenMap
 ## X-Website: https://github.com/No898/azeroth-cesky-openmap
