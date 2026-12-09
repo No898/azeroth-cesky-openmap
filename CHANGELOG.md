@@ -1,5 +1,10 @@
 # Změny
 
+## 0.1.3 — 2026-12-09
+
+- Tlačítko „Zpět“ v okně mapy dungeonu má české znaky už při prvním otevření dungeonu. Dřív se místo „ě“ ukazoval čtvereček, dokud se mapa nezavřela a znovu neotevřela (týká se hraní bez hlavního Azeroth česky).
+- Herní kontrola zatím neproběhla.
+
 ## 0.1.2 — 2026-12-07
 
 - Font sdílených nápověd OpenMapu spravuje hlavní Azeroth česky, takže mají stejnou velikost písma jako ostatní nápovědy. Vyžaduje Azeroth česky 0.8.10 nebo novější; se starší verzí se text přeloží a použije se stávající font nápovědy.
