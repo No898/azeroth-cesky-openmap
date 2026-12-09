@@ -190,6 +190,7 @@ function mod.CreateSearch(parent, width)
 end
 function mod:RefreshPanel() return "panel" end
 function mod.RefreshPins() return "pins" end
+function mod.InsideThisDungeon(inst) return false end
 '''
 
 
@@ -293,6 +294,21 @@ class OwnedFramesTests(FontTests):
         self.assert_font("viewTitle")
         self.assertEqual(self.lua.eval("pinText.writes"), 0)
         self.assertEqual(self.lua.eval("pin.scripts.OnShow == nil"), True)
+
+    def test_dungeon_view_built_while_the_map_is_open_is_found(self):
+        self.run_lua('''
+          Event("PLAYER_LOGIN"); WorldMapFrame:Fire("OnShow"); Flush()
+          -- OpenView builds the view on the first dungeon opened, the map already shown
+          view = CreateFrame("Frame", "OpenMapDungeonView", WorldMapFrame)
+          bar = CreateFrame("Frame", nil, view)
+          back = Button(nil, bar)
+          table.insert(mod.padRoots, view)
+          assert(mod.InsideThisDungeon({1}) == false); Flush()
+          -- later opens find nothing new and add no second hook
+          mod.InsideThisDungeon({1}); Flush()
+        ''')
+        self.assert_font("back.Normal")
+        self.assertEqual(self.lua.eval("#view.scripts.OnShow"), 1)
 
     def test_late_roots_rows_search_and_settings_page(self):
         self.run_lua('''

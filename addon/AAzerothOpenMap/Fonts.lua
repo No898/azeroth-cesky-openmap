@@ -408,6 +408,10 @@ local worldmap = Module()
 HookIn(worldmap, "CreateSearch", function(parent) AddRoot(parent) end)
 HookIn(worldmap, "RefreshPanel", RefreshShown)
 HookIn(worldmap, "RefreshPins", RefreshShown)
+-- The dungeon view is built on the first dungeon opened, usually with the map already shown, so
+-- the map's OnShow came too early to find it. OpenView asks InsideThisDungeon right after building
+-- it, on every open; a later open finds the view already hooked and does nothing.
+HookIn(worldmap, "InsideThisDungeon", RequestDiscovery)
 -- The page in Blizzard's settings that OpenMap registers at its PLAYER_LOGIN (Init.lua).
 HookIn(_G.Settings, "RegisterCanvasLayoutCategory", function(frame, name)
   if name == "OpenMap" then AddRoot(frame) end
